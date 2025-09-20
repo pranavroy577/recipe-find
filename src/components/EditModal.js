@@ -8,7 +8,15 @@ function EditModal({ open, handleClose, recipe }) {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    setFormData(recipe);
+    if (recipe) {
+      setFormData({
+        ...recipe,
+        // ensure ingredients is a string for the text field
+        ingredients: Array.isArray(recipe.ingredients)
+          ? recipe.ingredients.join(', ')
+          : recipe.ingredients || ''
+      });
+    }
   }, [recipe]);
 
   const handleChange = (e) => {
@@ -17,11 +25,17 @@ function EditModal({ open, handleClose, recipe }) {
   };
 
   const handleSave = () => {
+    const ingredients =
+      typeof formData.ingredients === 'string'
+        ? formData.ingredients.split(',').map(i => i.trim()).filter(Boolean)
+        : formData.ingredients;
+
     dispatch(deleteRecipe(recipe.id));
     dispatch(addRecipe({
       ...formData,
-      ingredients: formData.ingredients.split(',').map(i => i.trim())
+      ingredients
     }));
+
     handleClose();
   };
 
@@ -40,7 +54,7 @@ function EditModal({ open, handleClose, recipe }) {
           fullWidth
           label="Recipe Name"
           name="name"
-          value={formData.name}
+          value={formData.name || ''}
           onChange={handleChange}
           sx={{ mb: 2 }}
         />
@@ -48,7 +62,7 @@ function EditModal({ open, handleClose, recipe }) {
           fullWidth
           label="Ingredients (comma-separated)"
           name="ingredients"
-          value={formData.ingredients}
+          value={formData.ingredients || ''}
           onChange={handleChange}
           sx={{ mb: 2 }}
         />
@@ -58,7 +72,7 @@ function EditModal({ open, handleClose, recipe }) {
           rows={3}
           label="Instructions"
           name="instructions"
-          value={formData.instructions}
+          value={formData.instructions || ''}
           onChange={handleChange}
           sx={{ mb: 2 }}
         />
